@@ -65,8 +65,8 @@ Start with the inventory report. It summarizes the instance and counts the items
 
 | Inventory row | Report |
 |---|---|
-| Dependencies (script dependencies only) | [Secrets_with_Script_Dependencies.sql](CoreSetup/Secrets_with_Script_Dependencies.sql) |
-| Categorized Lists | [Categorized_Lists_with_Options_Mapped.sql](CoreSetup/Categorized_Lists_with_Options_Mapped.sql) |
+| Dependencies Running Scripts | [Secrets_with_Script_Dependencies.sql](CoreSetup/Secrets_with_Script_Dependencies.sql) |
+| Categorized Lists | [Categorized_Lists_with_Options_Mapped.sql](CoreSetup/Categorized_Lists_with_Options_Mapped.sql) (one row per option of every active list, with how many active secrets use the list) |
 | No inventory row: secrets that use categorized lists | [Secrets_with_Categorized_Lists_Mapped.sql](CoreSetup/Secrets_with_Categorized_Lists_Mapped.sql) |
 | No inventory row: secrets that use categorized lists, with each list's options | [Secrets_with_Categorized_Lists_and_Options_Mapped.sql](CoreSetup/Secrets_with_Categorized_Lists_and_Options_Mapped.sql) |
 
@@ -75,7 +75,8 @@ Start with the inventory report. It summarizes the instance and counts the items
 | Inventory row | Report |
 |---|---|
 | SQL Report Schedules | [SQL_Scheduled_Reports.sql](Reporting/SQL_Scheduled_Reports.sql) |
-| SQL Reports or Categories with Custom Permissions | [Reports_with_Custom_Permissions.sql](Reporting/Reports_with_Custom_Permissions.sql), [Report_Categories_with_Custom_Permissions.sql](Reporting/Report_Categories_with_Custom_Permissions.sql) |
+| SQL Reports with Custom Permissions | [Reports_with_Custom_Permissions.sql](Reporting/Reports_with_Custom_Permissions.sql) (one row per report and group, so expect more rows than the inventory count) |
+| SQL Report Categories with Custom Permissions | [Report_Categories_with_Custom_Permissions.sql](Reporting/Report_Categories_with_Custom_Permissions.sql) (one row per category and group) |
 
 ## CleanupItems
 
@@ -88,7 +89,7 @@ Each row in the inventory's **Cleanup Items** section has a detail report. Fix w
 | **Secrets** | |
 | Duplicate Secret Count | [Secrets_with_Duplicate_Names.sql](CleanupItems/Secrets/Secrets_with_Duplicate_Names.sql), or [Secrets_with_Duplicate_Names - Detailed.sql](CleanupItems/Secrets/Secrets_with_Duplicate_Names%20-%20Detailed.sql) to include each secret's owners |
 | Secrets Without Folders | [Secrets_Without_Folders.sql](CleanupItems/Secrets/Secrets_Without_Folders.sql), or [Secrets_Without_Folders - Detailed.sql](CleanupItems/Secrets/Secrets_Without_Folders%20-%20Detailed.sql) to include each secret's owners |
-| Secrets Without Owners | [Secrets_without_Group_or_User_Owners.sql](CleanupItems/Secrets/Secrets_without_Group_or_User_Owners.sql) |
+| Secrets Without Owners | [Secrets_without_Owners.sql](CleanupItems/Secrets/Secrets_without_Owners.sql), or [Secrets_without_Owners - Detailed.sql](CleanupItems/Secrets/Secrets_without_Owners%20-%20Detailed.sql) to include who has access and who last viewed each secret |
 | Secrets With Leading or Trailing Spaces | [Secrets_with_leading_trailing_spaces.sql](CleanupItems/Secrets/Secrets_with_leading_trailing_spaces.sql) |
 | Shared Secrets in Personal Folders | [Personal_Folders_Shared_Secrets.sql](CleanupItems/Secrets/Personal_Folders_Shared_Secrets.sql) (one row per user with access, so expect more rows than the inventory count) |
 | **Templates** | |
