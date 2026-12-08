@@ -9,7 +9,7 @@ Start with the inventory report. It summarizes the instance and counts the items
 | Report | Use it for |
 |---|---|
 | [Platform_Migration_Inventory.sql](Platform_Migration_Inventory.sql) | The main pre-migration inventory. |
-| [LEGACY-Platform_Migration_Inventory.sql](LEGACY-Platform_Migration_Inventory.sql) | The same inventory for older Secret Server versions and for SQL Server 2016 or earlier (2012 at minimum). It has no `UsePlatformSettings` row and doesn't use `STRING_AGG`, which needs SQL Server 2017. |
+| [LEGACY-Platform_Migration_Inventory.sql](LEGACY-Platform_Migration_Inventory.sql) | The same inventory for older Secret Server versions and for SQL Server 2016 or earlier, including versions before 2012. It has no `UsePlatformSettings` row and doesn't use `STRING_AGG`, which needs SQL Server 2017. |
 | [Platform_Merge_Inventory.sql](Platform_Merge_Inventory.sql) | Inventory for platform merge projects. |
 
 ## UsersAndGroups

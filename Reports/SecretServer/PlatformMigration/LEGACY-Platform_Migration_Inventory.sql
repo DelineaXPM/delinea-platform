@@ -190,7 +190,7 @@ SELECT '--> SAML Enabled' AS [Item],
 FROM tbSamlConfiguration sc
 UNION ALL
 
-SELECT CONCAT('----> IdP [', spi.DisplayName, ']') AS [Item], 'Active' AS [Value], '' AS [Comment]
+SELECT '----> IdP [' + ISNULL(spi.DisplayName, '') + ']' AS [Item], 'Active' AS [Value], '' AS [Comment]
 FROM tbSamlIdpConfiguration spi
 WHERE spi.Active = 1
 UNION ALL
@@ -235,7 +235,7 @@ FROM tbSite si
 WHERE si.Active = 1
 UNION ALL
 
-SELECT DISTINCT CONCAT('----> Engines in Site ', S.SiteName),
+SELECT DISTINCT '----> Engines in Site ' + ISNULL(S.SiteName, ''),
 	CAST(COUNT(EngineId) OVER (PARTITION BY S.SiteName) AS NVARCHAR(50)), ''
 FROM tbEngine E
 JOIN tbSite S ON S.SiteId = E.SiteId
@@ -413,7 +413,7 @@ FROM tbDiscoverySource ds
 WHERE ds.Active = 1
 UNION ALL
 
-SELECT CONCAT('----> [', ds.Name, ' - ', sc.ScannerTypeName, ']') AS [Item], '' AS [Value], '' AS [Comment]
+SELECT '----> [' + ISNULL(ds.Name, '') + ' - ' + ISNULL(sc.ScannerTypeName, '') + ']' AS [Item], '' AS [Value], '' AS [Comment]
 FROM tbDiscoverySource ds
 JOIN tbDiscoveryScanner sc ON sc.DiscoveryScannerId = ds.DiscoveryScannerId
 WHERE ds.Active = 1
@@ -486,7 +486,7 @@ SELECT '--> Proxy New Secret By Default Setting' AS [Item],
 FROM tbAdminProxyingConfiguration
 UNION ALL
 
-SELECT CONCAT('--> Site [', s.SiteName, '] Proxy Status') AS [Item],
+SELECT '--> Site [' + ISNULL(s.SiteName, '') + '] Proxy Status' AS [Item],
 	CASE WHEN s.EnableProxy = 1 THEN 'SSH: On' ELSE 'SSH: Off' END +
 	CASE WHEN s.EnableRDPProxy = 1 THEN ' | RDP: On' ELSE ' | RDP: Off' END +
 	' - ' + CAST(COUNT(e.EngineId) AS VARCHAR(10)) + ' Active Engines' AS [Value],
@@ -497,14 +497,14 @@ WHERE s.EnableProxy = 1 OR s.EnableRDPProxy = 1
 GROUP BY s.SiteId, s.SiteName, s.EnableProxy, s.EnableRDPProxy
 UNION ALL
 
-SELECT DISTINCT CONCAT('--> Proxied Secrets - Site [', list.SiteName, '] Type - ', list.Type),
+SELECT DISTINCT '--> Proxied Secrets - Site [' + ISNULL(list.SiteName, '') + '] Type - ' + ISNULL(list.Type, ''),
 	CAST(COUNT(secretid) OVER (PARTITION BY [Type], Sitename) AS NVARCHAR(50)), ''
 FROM (
 	SELECT s.Secretid,
 		CASE
 			WHEN pt.typename LIKE '%activeDirectory%' OR pt.typename LIKE '%WindowsAccount%' THEN 'RDP'
 			WHEN pt.typename LIKE '%UnixSSH%' THEN 'Unix/SSH'
-			ELSE CONCAT('Other: ', REVERSE(SUBSTRING(REVERSE(PT.TYPENAME), 1, CHARINDEX('.', REVERSE(PT.TYPENAME)) - 1)))
+			ELSE 'Other: ' + ISNULL(REVERSE(SUBSTRING(REVERSE(PT.TYPENAME), 1, CHARINDEX('.', REVERSE(PT.TYPENAME)) - 1)), '')
 		END AS [Type],
 		site.SiteName
 	FROM tbSecret s
@@ -617,7 +617,7 @@ SELECT '--> Advanced Session Recording Enabled',
 FROM tbAdvancedSessionRecordingConfiguration asr
 UNION ALL
 
-SELECT CONCAT('--> ASR Collection [', lac.Name, '] Agents'),
+SELECT '--> ASR Collection [' + ISNULL(lac.Name, '') + '] Agents',
 	CAST(COUNT(la.LauncherAgentId) AS NVARCHAR(50)), ''
 FROM tbLauncherAgentCollection lac
 LEFT JOIN tbLauncherAgent la ON lac.LauncherAgentCollectionId = la.LauncherAgentCollectionId AND la.Active = 1
@@ -627,7 +627,7 @@ UNION ALL
 
 SELECT '--> Recorded Sessions Stored in Database',
 	CAST(COUNT(*) AS NVARCHAR(50)),
-	'Oldest: ' + FORMAT(MIN(StartDate), 'yyyy/MM/dd') + ' | Newest: ' + FORMAT(MAX(StartDate), 'yyyy/MM/dd') AS [Comment]
+	'Oldest: ' + CONVERT(VARCHAR(10), MIN(StartDate), 111) + ' | Newest: ' + CONVERT(VARCHAR(10), MAX(StartDate), 111) AS [Comment]
 FROM tbLauncherSession
 WHERE FileSize > 0 AND IsDeleted = 0
 UNION ALL
