@@ -1,17 +1,16 @@
-SELECT s.secretid,
-    s.SecretName,
-    s.secretid as [SecretIDNumber],
-    ISNULL(f.FolderPath, N'No folder assigned') as [Folder Path],
-    st.secrettypename,
+SELECT s.SecretID,
+	s.SecretName,
+	s.SecretID AS [SecretIDNumber],
+	ISNULL(f.FolderPath, N'No folder assigned') AS [Folder Path],
+	st.SecretTypeName,
 	a.FileName,
-	cast(round((a.FileSize/1024.0),2) as decimal(10,2)) as [File Size Kb],
+	CAST(ROUND((a.FileSize / 1024.0), 2) AS DECIMAL(10, 2)) AS [File Size Kb],
 	a.LastModifiedDate
-FROM tbSecret AS s
-    INNER JOIN tbSecretItem AS i ON i.SecretID = s.SecretID
-    INNER JOIN tbFileAttachment a ON i.FileAttachmentId = a.FileAttachmentId
-    LEFT JOIN tbFolder f WITH (NOLOCK) ON s.FolderId = f.FolderId
-    INNER JOIN tbSecretType st WITH (NOLOCK) ON s.SecretTypeId = st.SecretTypeId
-WHERE i.FileAttachmentId IS NOT NULL
-    AND s.Active = 1
-    AND st.OrganizationId = 1
-    AND a.IsDeleted = 0
+FROM tbSecretItem AS i
+	INNER JOIN tbFileAttachment a ON a.FileAttachmentId = i.FileAttachmentId
+	INNER JOIN tbSecret AS s ON s.SecretID = i.SecretID
+	LEFT JOIN tbFolder f ON f.FolderId = s.FolderId
+	LEFT JOIN tbSecretType st ON st.SecretTypeId = s.SecretTypeId
+WHERE s.Active = 1
+	AND a.IsDeleted = 0
+ORDER BY [Folder Path], s.SecretName, a.FileName

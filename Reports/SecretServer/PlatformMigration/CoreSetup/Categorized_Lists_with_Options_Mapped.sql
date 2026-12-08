@@ -1,17 +1,22 @@
 SELECT
 	cl.Name AS [List]
-	,li.Category AS [Category]
-	,li.Value AS [Option]
-
-FROM tbSecret s
-
-INNER JOIN tbSecretItem si ON si.SecretID = s.SecretID
-LEFT JOIN tbcategorizedlist AS cl ON CAST(cl.CategorizedListId AS NVARCHAR(50)) = si.ItemValue 
-INNER JOIN tbCategorizedListItem li ON cl.CategorizedListId = li.CategorizedListId
-
+	,cl.Description AS [Description]
+	,ISNULL(li.Category, '') AS [Category]
+	,ISNULL(li.Value, 'No options defined') AS [Option]
+	,ISNULL(u.SecretCount, 0) AS [Active Secrets Using List]
+FROM tbCategorizedList cl
+LEFT JOIN tbCategorizedListItem li ON li.CategorizedListId = cl.CategorizedListId
+LEFT JOIN (
+	SELECT
+		sicl.CategorizedListId
+		,COUNT(DISTINCT si.SecretID) AS SecretCount
+	FROM tbSecretItemCategorizedList sicl
+	INNER JOIN tbSecretItem si ON si.SecretItemID = sicl.SecretItemID
+	INNER JOIN tbSecretField sf ON sf.SecretFieldID = si.SecretFieldID
+	INNER JOIN tbSecret s ON s.SecretID = si.SecretID
+	WHERE s.Active = 1
+		AND sf.ListType IS NOT NULL
+	GROUP BY sicl.CategorizedListId
+) u ON u.CategorizedListId = cl.CategorizedListId
 WHERE cl.Active = 1
-
-/*
-.PURPOSE
-Pull all categorized lists along with their associated options. 
-*/
+ORDER BY cl.Name, li.Category, li.Value
