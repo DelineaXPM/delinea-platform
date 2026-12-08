@@ -37,8 +37,3 @@ t ON s.SecretName = t.SecretName
 WHERE s.Active = 1 AND gsp.[Permissions] LIKE '%Owner%'
     
 ORDER BY 1,2,3,4,5,6,7
-
-/*
-.PURPOSE
-Returns a list of secrets with duplicate names along with who has ownership of the duplicate secret. This may be useful in determining which secret is authoritative, or who to contact to rename it to something unique. If a secret has multiple owners, or a group owner with multiple people, it will be listed multiple times. Do not use this report to get a count of duplicate secrets.  
-*/

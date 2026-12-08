@@ -16,8 +16,3 @@ INNER JOIN tbSecretDependencyType sdt ON sd.SecretDependencyTypeId = sdt.SecretD
 INNER JOIN tbScript sc ON sd.ScriptId = sc.ScriptId
 
 WHERE sd.SecretDependencyTypeId = 7 OR sd.SecretDependencyTypeId = 8 OR sd.SecretDependencyTypeId = 9
-
-/*
-.PURPOSE
-Returns a list of active secrets with script dependencies. While XML migrations and the migration tool will migrate scripts and associate them as dependencies, the ID changes and the scripts won't run. Use this to identify secrets with scripts, post-migration, and remove/readd them so they have correct IDs. 
-*/

@@ -24,5 +24,3 @@ GROUP BY
     vdn.DisplayName,
     u.Enabled
 ORDER BY UserAccountStatus,ActiveSecretCount desc
-
-/* This report lists all personal folders, the assocaited user's inforamtion, whether the user is enabled, and hte count of active secrets */
