@@ -1,17 +1,9 @@
-SELECT DISTINCT
-	a.DateRecorded AS [Date]
-	,u.DisplayName AS [Display Name]
-	,a.Action AS [Event]
+SELECT
+	lt.LauncherTypeId AS [Launcher ID]
 	,lt.Name AS [Launcher]
-
-FROM tbAudit a
-
-INNER JOIN tbUser u ON a.UserId = u.UserId
-INNER JOIN tbLauncherType lt ON a.ItemId = lt.LauncherTypeId
-
-WHERE lt.Active = 1 AND (a.AuditTypeID = 4 AND a.Action LIKE '%EATE')
-
-/*
-.PURPOSE
-Returns a full list of newly created, custom launchers. 
-*/
+	,(SELECT MIN(a.DateRecorded) FROM tbAudit a WHERE a.ItemId = lt.LauncherTypeId AND a.AuditTypeId = 4 AND a.Action LIKE '%EATE') AS [Created]
+	,(SELECT TOP 1 u.DisplayName FROM tbAudit a JOIN tbUser u ON a.UserId = u.UserId WHERE a.ItemId = lt.LauncherTypeId AND a.AuditTypeId = 4 AND a.Action LIKE '%EATE' ORDER BY a.DateRecorded) AS [Created By]
+FROM tbLauncherType lt
+WHERE lt.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = lt.LauncherTypeId AND a.AuditTypeId = 4 AND a.Action LIKE '%EATE')
+ORDER BY lt.Name

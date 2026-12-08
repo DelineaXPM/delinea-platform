@@ -1,19 +1,10 @@
-SELECT DISTINCT
-	a.DateRecorded AS [Date]
-	,u.DisplayName AS [Display Name]
-	,a.Action AS [Event]
+SELECT
+	st.SecretTypeID AS [Template ID]
 	,st.SecretTypeName AS [Template]
-	,a.ItemId AS [Template ID]
-	,(SELECT count(s.SecretTypeID) FROM tbsecret s WHERE s.SecretTypeID = st.SecretTypeID) AS [Secret Count]
-
-FROM tbAudit a
-
-INNER JOIN tbUser u ON a.UserId = u.UserId
-INNER JOIN tbSecretType st ON a.ItemId = st.SecretTypeID
-
-WHERE st.Active = 1 AND (a.AuditTypeID = 3 AND a.Action LIKE '%EATE')
-
-/*
-.PURPOSE
-Returns a list of all newly created, active custom templates. 
-*/
+	,(SELECT MIN(a.DateRecorded) FROM tbAudit a WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action LIKE '%EATE') AS [Created]
+	,(SELECT TOP 1 u.DisplayName FROM tbAudit a JOIN tbUser u ON a.UserId = u.UserId WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action LIKE '%EATE' ORDER BY a.DateRecorded) AS [Created By]
+	,(SELECT COUNT(*) FROM tbSecret s WHERE s.SecretTypeID = st.SecretTypeID AND s.Active = 1) AS [Active Secrets]
+FROM tbSecretType st
+WHERE st.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action LIKE '%EATE')
+ORDER BY st.SecretTypeName

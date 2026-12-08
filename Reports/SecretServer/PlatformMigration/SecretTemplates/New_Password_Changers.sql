@@ -1,18 +1,9 @@
-SELECT DISTINCT
-	pta.Date AS [Date]
-	,u.DisplayName AS [Display Name]
-	,pta.Action AS [Event]
+SELECT
+	pt.PasswordTypeId AS [Password Changer ID]
 	,pt.Name AS [Password Changer]
-	
-
-FROM tbPasswordTypeAudit pta
-
-INNER JOIN tbUser u ON pta.UserId = u.UserId
-INNER JOIN tbPasswordType pt ON pta.PasswordTypeId = pt.PasswordTypeId
-
-WHERE pt.Active = 1 AND pta.Action LIKE '%EATE' AND pta.Notes NOT LIKE '%Pass%'
-
-/*
-.PURPOSE
-Returns a list of all newly created, custom password changers. 
-*/
+	,(SELECT MIN(pta.Date) FROM tbPasswordTypeAudit pta WHERE pta.PasswordTypeId = pt.PasswordTypeId AND pta.Action LIKE '%EATE' AND pta.Notes LIKE 'Name:%') AS [Created]
+	,(SELECT TOP 1 u.DisplayName FROM tbPasswordTypeAudit pta JOIN tbUser u ON pta.UserId = u.UserId WHERE pta.PasswordTypeId = pt.PasswordTypeId AND pta.Action LIKE '%EATE' AND pta.Notes LIKE 'Name:%' ORDER BY pta.Date) AS [Created By]
+FROM tbPasswordType pt
+WHERE pt.Active = 1
+	AND EXISTS (SELECT 1 FROM tbPasswordTypeAudit pta WHERE pta.PasswordTypeId = pt.PasswordTypeId AND pta.Action LIKE '%EATE' AND pta.Notes LIKE 'Name:%')
+ORDER BY pt.Name

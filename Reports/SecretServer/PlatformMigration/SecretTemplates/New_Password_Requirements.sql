@@ -1,18 +1,8 @@
-SELECT DISTINCT
-	pra.Date AS [Date]
-	,u.DisplayName AS [Display Name]
-	,pra.Action AS [Event]
+SELECT
+	pr.PasswordRequirementId AS [Password Requirement ID]
 	,pr.Name AS [Password Requirement]
-	
-
-FROM tbPasswordRequirementAudit pra
-
-INNER JOIN tbUser u ON pra.UserId = u.UserId
-INNER JOIN tbPasswordRequirement pr ON pra.PasswordRequirementId = pr.PasswordRequirementId
-
-WHERE pra.Action LIKE '%EATE'
-
-/*
-.PURPOSE
-Returns a list of all newly created, custom password requirements. 
-*/
+	,(SELECT MIN(pra.Date) FROM tbPasswordRequirementAudit pra WHERE pra.PasswordRequirementId = pr.PasswordRequirementId AND pra.Action LIKE '%EATE') AS [Created]
+	,(SELECT TOP 1 u.DisplayName FROM tbPasswordRequirementAudit pra JOIN tbUser u ON pra.UserId = u.UserId WHERE pra.PasswordRequirementId = pr.PasswordRequirementId AND pra.Action LIKE '%EATE' ORDER BY pra.Date) AS [Created By]
+FROM tbPasswordRequirement pr
+WHERE EXISTS (SELECT 1 FROM tbPasswordRequirementAudit pra WHERE pra.PasswordRequirementId = pr.PasswordRequirementId AND pra.Action LIKE '%EATE')
+ORDER BY pr.Name

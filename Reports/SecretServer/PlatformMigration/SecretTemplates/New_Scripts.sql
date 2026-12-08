@@ -1,20 +1,11 @@
-SELECT DISTINCT
-	a.DateRecorded AS [Date]
-	,u.DisplayName AS [Display Name]
-	,a.Action AS [Event]
+SELECT
+	sc.ScriptId AS [Script ID]
 	,sc.Name AS [Script]
 	,sct.Name AS [Script Type]
-	
-
-FROM tbAudit a
-
-INNER JOIN tbUser u ON a.UserId = u.UserId
-INNER JOIN tbScript sc ON a.ItemId = sc.ScriptId
+	,(SELECT MIN(a.DateRecorded) FROM tbAudit a WHERE a.ItemId = sc.ScriptId AND a.AuditTypeId = 5 AND a.Action LIKE '%EATE') AS [Created]
+	,(SELECT TOP 1 u.DisplayName FROM tbAudit a JOIN tbUser u ON a.UserId = u.UserId WHERE a.ItemId = sc.ScriptId AND a.AuditTypeId = 5 AND a.Action LIKE '%EATE' ORDER BY a.DateRecorded) AS [Created By]
+FROM tbScript sc
 INNER JOIN tbScriptType sct ON sc.ScriptTypeId = sct.ScriptTypeId
-
-WHERE sc.Active = 1 AND (a.AuditTypeID = 5 AND a.Action LIKE '%EATE')
-
-/*
-.PURPOSE
-Returns a list of all newly created, custom scripts (SQL, PowerShell, and/or Shell script).
-*/
+WHERE sc.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = sc.ScriptId AND a.AuditTypeId = 5 AND a.Action LIKE '%EATE')
+ORDER BY sc.Name

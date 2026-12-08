@@ -247,7 +247,7 @@ UNION ALL
 
 SELECT '--> Number of Active Users in the last 6 months', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbUser u
-WHERE u.LastLogin >= DATEADD(MONTH, -6, GETDATE())
+WHERE u.LastLogin >= DATEADD(MONTH, -6, GETDATE()) AND u.Enabled = 1
 UNION ALL
 
 SELECT '--> Number of Automatically Disabled Users', CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], ''
@@ -344,33 +344,38 @@ WHERE st.Active = 1
 UNION ALL
 
 SELECT '--> Custom Templates', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbAudit a
-WHERE a.AuditTypeId = 3 AND a.Action LIKE '%EATE'
+FROM tbSecretType st
+WHERE st.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Scripts', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbAudit a
-WHERE a.AuditTypeId = 5 AND a.Action LIKE '%EATE'
+FROM tbScript sc
+WHERE sc.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = sc.ScriptId AND a.AuditTypeId = 5 AND a.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Launchers', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbAudit a
-WHERE a.AuditTypeId = 4 AND a.Action LIKE '%EATE'
+FROM tbLauncherType lt
+WHERE lt.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = lt.LauncherTypeId AND a.AuditTypeId = 4 AND a.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Password Changers', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbPasswordTypeAudit pta
-WHERE pta.Action LIKE '%EATE' AND pta.Notes NOT LIKE '%Pass%'
+FROM tbPasswordType pt
+WHERE pt.Active = 1
+	AND EXISTS (SELECT 1 FROM tbPasswordTypeAudit pta WHERE pta.PasswordTypeId = pt.PasswordTypeId AND pta.Action LIKE '%EATE' AND pta.Notes LIKE 'Name:%')
 UNION ALL
 
 SELECT '--> Custom Password Requirements', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbPasswordRequirementAudit pra
-WHERE pra.Action LIKE '%EATE'
+FROM tbPasswordRequirement pr
+WHERE EXISTS (SELECT 1 FROM tbPasswordRequirementAudit pra WHERE pra.PasswordRequirementId = pr.PasswordRequirementId AND pra.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Character Sets', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbCharacterSetAudit csa
-WHERE csa.Action LIKE '%EATE'
+FROM tbCharacterSet cs
+WHERE cs.Active = 1
+	AND EXISTS (SELECT 1 FROM tbCharacterSetAudit csa WHERE csa.CharacterSetId = cs.CharacterSetId AND csa.Action LIKE '%EATE')
 UNION ALL
 
 SELECT 'Secret Policies' AS [Item], '' AS [Value], '' AS [Comment]
@@ -459,7 +464,7 @@ WHERE s.Active = 1
 UNION ALL
 
 SELECT '-->  Total Count of Hooks' AS [Item],
-	CAST((SELECT COUNT(*) FROM tbSecretHook) AS VARCHAR(50)) AS [Value],
+	CAST((SELECT COUNT(*) FROM tbSecretHook sh JOIN tbHook h ON sh.HookId = h.HookId JOIN tbSecret s ON sh.SecretId = s.SecretID WHERE h.Active = 1 AND s.Active = 1) AS VARCHAR(50)) AS [Value],
 	'' AS [Comment]
 UNION ALL
 
@@ -555,6 +560,7 @@ UNION ALL
 
 SELECT '--> Workflows', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbWorkflowTemplate
+WHERE Active = 1
 UNION ALL
 
 SELECT '--> Teams', CAST(COUNT(*) AS NVARCHAR(50)), ''
@@ -803,7 +809,7 @@ UNION ALL
 
 SELECT '--> Custom SQL Reports', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbCustomReport
-WHERE IsStandardReport <> 1
+WHERE IsStandardReport <> 1 AND Active = 1
 UNION ALL
 
 SELECT '--> SQL Report Schedules', CAST(COUNT(*) AS NVARCHAR(50)), ''
