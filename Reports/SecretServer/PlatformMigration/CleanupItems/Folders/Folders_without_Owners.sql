@@ -12,7 +12,8 @@ OUTER APPLY (
 		,STRING_AGG(CAST(x.OwnerName AS NVARCHAR(MAX)), ', ') WITHIN GROUP (ORDER BY x.OwnerName) AS DisabledOwners
 	FROM (
 		SELECT DISTINCT
-			ISNULL(u.DisplayName, u.UserName) AS OwnerName
+			u.UserId
+			,ISNULL(u.DisplayName, u.UserName) AS OwnerName
 		FROM vGroupFolderPermissions gfp
 		INNER JOIN tbUserGroup ug ON ug.GroupID = gfp.GroupId
 		INNER JOIN tbUser u ON u.UserId = ug.UserID

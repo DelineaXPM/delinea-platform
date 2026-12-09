@@ -388,7 +388,8 @@ UNION ALL
 
 SELECT '--> Direct Secret Policy Assignments', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbSecret s
-WHERE s.Active = 1 AND s.SecretPolicyId IS NOT NULL AND s.EnableInheritSecretPolicy = 0
+JOIN tbSecretPolicy sp ON sp.SecretPolicyId = s.SecretPolicyId
+WHERE s.Active = 1 AND s.EnableInheritSecretPolicy = 0 AND sp.Active = 1
 UNION ALL
 
 SELECT '--> Folder Policy Assignments', CAST(COUNT(*) AS NVARCHAR(50)), ''
@@ -801,8 +802,9 @@ WHERE f.IsSystemFolder = 0
 UNION ALL
 SELECT '----> Incorrect folderpaths' AS [Item], CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
 FROM tbfolder f
-JOIN tbfolder p ON p.folderid = f.ParentFolderId
-WHERE f.folderpath NOT LIKE p.folderpath + '%'
+LEFT JOIN tbfolder p ON p.folderid = f.ParentFolderId
+WHERE (p.FolderID IS NOT NULL OR f.ParentFolderId IS NULL)
+	AND f.FolderPath <> ISNULL(p.FolderPath, '') + '\' + f.FolderName
 UNION ALL
 SELECT 'Reporting' AS [Item], '' AS [Value], '' AS [Comment]
 UNION ALL

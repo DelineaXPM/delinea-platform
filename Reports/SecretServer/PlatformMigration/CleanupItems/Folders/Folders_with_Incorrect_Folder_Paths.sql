@@ -3,13 +3,14 @@ SELECT
 	,f.FolderName AS [Folder Name]
 	,f.FolderPath AS [Folder Path]
 	,p.FolderID AS [Parent Folder ID]
-	,p.FolderPath AS [Parent Folder Path]
-	,p.FolderPath + '\' + f.FolderName AS [Expected Folder Path]
+	,ISNULL(p.FolderPath, '') AS [Parent Folder Path]
+	,ISNULL(p.FolderPath, '') + '\' + f.FolderName AS [Expected Folder Path]
 
 FROM tbFolder f
 
-INNER JOIN tbFolder p ON p.FolderID = f.ParentFolderId
+LEFT JOIN tbFolder p ON p.FolderID = f.ParentFolderId
 
-WHERE f.FolderPath NOT LIKE p.FolderPath + '%'
+WHERE (p.FolderID IS NOT NULL OR f.ParentFolderId IS NULL)
+	AND f.FolderPath <> ISNULL(p.FolderPath, '') + '\' + f.FolderName
 
 ORDER BY f.FolderPath

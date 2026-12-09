@@ -17,7 +17,7 @@ SELECT    ISNULL(fp.FolderPath, 'No folder assigned')  as [Folder Path]
 				ON sp.SecretPolicyId = s.SecretPolicyId
 			 WHERE
 			 s.Active = 1 AND s.EnableInheritSecretPolicy = 0
-			 AND s.SecretPolicyId IS NOT NULL
+			 AND s.SecretPolicyId IS NOT NULL AND sp.Active = 1
 
 UNION
 SELECT    ISNULL(fp.FolderPath, 'No folder assigned') as [Path]
