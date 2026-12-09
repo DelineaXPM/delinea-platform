@@ -1,4 +1,4 @@
-SELECT 'Report Version' AS [Item], '2.0.20260807' AS [Value], '' AS [Comment]
+SELECT 'Report Version' AS [Item], '2.0.20261209' AS [Value], '' AS [Comment]
 UNION ALL
 
 SELECT 'Report Date' AS [Item], 
@@ -259,7 +259,7 @@ UNION ALL
 
 SELECT '--> Number of Active Users in the last 6 months', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbUser u
-WHERE u.LastLogin >= DATEADD(MONTH, -6, GETDATE())
+WHERE u.LastLogin >= DATEADD(MONTH, -6, GETDATE()) AND u.Enabled = 1
 UNION ALL
 
 SELECT '--> Number of Automatically Disabled Users', CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], ''
@@ -348,40 +348,46 @@ UNION ALL
 SELECT 'Secret Templates' AS [Item], '' AS [Value], '' AS [Comment]
 UNION ALL
 
-SELECT '--> Modified Templates', CAST(COUNT(DISTINCT CAST(a.ItemId AS INT)) AS NVARCHAR(50)), ''
-FROM tbAudit a
-JOIN tbSecretType st ON a.ItemId = st.SecretTypeID
-WHERE a.AuditTypeId = 3 AND a.Notes LIKE 'Field%'
+SELECT '--> Modified Templates', CAST(COUNT(*) AS NVARCHAR(50)), ''
+FROM tbSecretType st
+WHERE st.Active = 1
+	AND NOT EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action LIKE 'CREAT[E]')
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action IN ('EDIT', 'FIELD EXPOSED') AND a.UserId <> 1)
 UNION ALL
 
 SELECT '--> Custom Templates', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbAudit a
-WHERE a.AuditTypeId = 3 AND a.Action LIKE '%EATE'
+FROM tbSecretType st
+WHERE st.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = st.SecretTypeID AND a.AuditTypeId = 3 AND a.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Scripts', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbAudit a
-WHERE a.AuditTypeId = 5 AND a.Action LIKE '%EATE'
+FROM tbScript sc
+WHERE sc.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = sc.ScriptId AND a.AuditTypeId = 5 AND a.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Launchers', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbAudit a
-WHERE a.AuditTypeId = 4 AND a.Action LIKE '%EATE'
+FROM tbLauncherType lt
+WHERE lt.Active = 1
+	AND EXISTS (SELECT 1 FROM tbAudit a WHERE a.ItemId = lt.LauncherTypeId AND a.AuditTypeId = 4 AND a.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Password Changers', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbPasswordTypeAudit pta
-WHERE pta.Action LIKE '%EATE' AND pta.Notes NOT LIKE '%Pass%'
+FROM tbPasswordType pt
+WHERE pt.Active = 1
+	AND EXISTS (SELECT 1 FROM tbPasswordTypeAudit pta WHERE pta.PasswordTypeId = pt.PasswordTypeId AND pta.Action LIKE '%EATE' AND pta.Notes LIKE 'Name:%')
 UNION ALL
 
 SELECT '--> Custom Password Requirements', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbPasswordRequirementAudit pra
-WHERE pra.Action LIKE '%EATE'
+FROM tbPasswordRequirement pr
+WHERE EXISTS (SELECT 1 FROM tbPasswordRequirementAudit pra WHERE pra.PasswordRequirementId = pr.PasswordRequirementId AND pra.Action LIKE '%EATE')
 UNION ALL
 
 SELECT '--> Custom Character Sets', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbCharacterSetAudit csa
-WHERE csa.Action LIKE '%EATE'
+FROM tbCharacterSet cs
+WHERE cs.Active = 1
+	AND EXISTS (SELECT 1 FROM tbCharacterSetAudit csa WHERE csa.CharacterSetId = cs.CharacterSetId AND csa.Action LIKE '%EATE')
 UNION ALL
 
 SELECT 'Secret Policies' AS [Item], '' AS [Value], '' AS [Comment]
@@ -394,7 +400,8 @@ UNION ALL
 
 SELECT '--> Direct Secret Policy Assignments', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbSecret s
-WHERE s.Active = 1 AND s.SecretPolicyId IS NOT NULL AND s.EnableInheritSecretPolicy = 0
+JOIN tbSecretPolicy sp ON sp.SecretPolicyId = s.SecretPolicyId
+WHERE s.Active = 1 AND s.EnableInheritSecretPolicy = 0 AND sp.Active = 1
 UNION ALL
 
 SELECT '--> Folder Policy Assignments', CAST(COUNT(*) AS NVARCHAR(50)), ''
@@ -452,15 +459,14 @@ FROM tbSecret s
 JOIN tbfolder f ON s.FolderId = f.FolderID
 CROSS JOIN (SELECT PersonalFolderName FROM tbConfiguration) cfg
 WHERE s.Active = 1 
-    AND f.FolderPath LIKE '%' + cfg.PersonalFolderName + '\%\%'
+    AND f.FolderPath LIKE '\' + cfg.PersonalFolderName + '\%\%'
 UNION ALL
 
-SELECT '--> Secrets With Files', CAST(COUNT(*) AS NVARCHAR(50)), ''
+SELECT '--> Secrets With Files', CAST(COUNT(DISTINCT s.SecretID) AS NVARCHAR(50)), ''
 FROM tbSecretItem si
-JOIN tbSecretField sf ON si.SecretFieldID = sf.SecretFieldID
-JOIN tbFileAttachment fa ON si.FileAttachmentId = fa.FileAttachmentId
-JOIN tbSecret s ON si.SecretID = s.SecretID
-WHERE sf.IsFile = 1 AND s.Active = 1
+JOIN tbFileAttachment fa ON fa.FileAttachmentId = si.FileAttachmentId
+JOIN tbSecret s ON s.SecretID = si.SecretID
+WHERE s.Active = 1 AND fa.IsDeleted = 0
 UNION ALL
 
 SELECT '--> Secrets with OTP Codes Added', CAST(COUNT(*) AS NVARCHAR(50)), ''
@@ -480,7 +486,7 @@ WHERE s.Active = 1
 UNION ALL
 
 SELECT '-->  Total Count of Hooks' AS [Item],
-	CAST((SELECT COUNT(*) FROM tbSecretHook) AS VARCHAR(50)) AS [Value],
+	CAST((SELECT COUNT(*) FROM tbSecretHook sh JOIN tbHook h ON sh.HookId = h.HookId JOIN tbSecret s ON sh.SecretId = s.SecretID WHERE h.Active = 1 AND s.Active = 1) AS VARCHAR(50)) AS [Value],
 	'' AS [Comment]
 UNION ALL
 
@@ -543,13 +549,14 @@ UNION ALL
 
 SELECT '--> Secrets Requiring Approval', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbSecret s
-WHERE s.RequireApprovalForAccess = 1 OR s.RequireApprovalForAccessForEditors = 1 OR s.RequireApprovalForAccessForOwnersAndApprovers = 1
+WHERE s.Active = 1
+	AND (s.RequireApprovalForAccess = 1 OR s.RequireApprovalForAccessForEditors = 1 OR s.RequireApprovalForAccessForOwnersAndApprovers = 1)
 UNION ALL
 
 SELECT 'Core Setup' AS [Item], '' AS [Value], '' AS [Comment]
 UNION ALL
 
-SELECT '--> Event Pipeline Policies', CAST(COUNT(epp.EventPipelinePolicyId) AS NVARCHAR(50)), ''
+SELECT '--> Event Pipeline Policies', CAST(COUNT(DISTINCT epp.EventPipelinePolicyId) AS NVARCHAR(50)), ''
 FROM tbEventPipelinePolicy epp
 JOIN tbEventPipelinePolicyMap eppm ON eppm.EventPipelinePolicyId = epp.EventPipelinePolicyId
 JOIN tbEventPipeline ep ON eppm.EventPipelineId = ep.EventPipelineId
@@ -562,6 +569,12 @@ JOIN tbSecret s ON d.SecretId = s.SecretId
 WHERE d.Active = 1 AND s.Active = 1
 UNION ALL
 
+SELECT '----> Dependencies Running Scripts', CAST(COUNT(*) AS NVARCHAR(50)), ''
+FROM tbSecretDependency d
+JOIN tbSecret s ON d.SecretId = s.SecretId
+WHERE d.Active = 1 AND s.Active = 1 AND d.ScriptId IS NOT NULL
+UNION ALL
+
 SELECT '--> Ticketing Systems', CAST(COUNT(ts.TicketSystemId) AS NVARCHAR(50)), ''
 FROM tbTicketSystem ts
 WHERE ts.Active = 1
@@ -569,6 +582,7 @@ UNION ALL
 
 SELECT '--> Workflows', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbWorkflowTemplate
+WHERE Active = 1
 UNION ALL
 
 SELECT '--> Teams', CAST(COUNT(*) AS NVARCHAR(50)), ''
@@ -585,9 +599,9 @@ INNER JOIN tbTeamGroupMembership tgm ON tgm.TeamId = t.TeamId
 INNER JOIN tbGroup g ON g.GroupId = tgm.GroupId
 INNER JOIN tbUserGroup ug ON g.GroupId = ug.GroupId
 INNER JOIN tbUser u ON u.UserId = ug.UserId	
-WHERE (u.Enabled = 1 OR u.DisabledByAutomaticADUserDisabling = 1) 
+WHERE u.Enabled = 1
     AND t.Active = 1
-    AND u.enabled = 1
+    AND (g.Active = 1 OR g.IsPersonal = 1)
 GROUP BY t.TeamName
 UNION ALL
 
@@ -670,6 +684,7 @@ FROM (
 		GROUP BY SecretName
 		HAVING COUNT(SecretName) > 1
 	) t ON s.SecretName = t.SecretName
+	WHERE s.Active = 1
 ) AS [Result]
 UNION ALL
 
@@ -693,8 +708,7 @@ UNION ALL
 
 SELECT '----> Secrets With Leading or Trailing Spaces' AS [Item], CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
 FROM tbSecret s
-JOIN tbFolder f ON s.FolderID = f.FolderID
-WHERE (s.SecretName LIKE ' %' OR s.SecretName LIKE '% ') AND s.Active = 1  
+WHERE (s.SecretName LIKE ' %' OR s.SecretName LIKE '% ') AND s.Active = 1
 UNION ALL
 
 SELECT '----> Shared Secrets in Personal Folders', CAST(COUNT(DISTINCT s.secretid) AS NVARCHAR(50)), ''
@@ -742,36 +756,51 @@ FROM tbSecret s
 JOIN tbSecretType st ON s.SecretTypeID = st.SecretTypeID
 WHERE st.Active = 0 AND s.Active = 1
 UNION ALL
-SELECT '--> Templates with Duplicate Fields' AS [Item],
+SELECT '----> Templates with Duplicate Fields' AS [Item],
 	CAST((
-		SELECT COUNT(DISTINCT t.SecretTypename)
+		SELECT COUNT(DISTINCT t.SecretTypeID)
 		FROM tbSecretType t
-		JOIN tbSecretField sf ON sf.SecretTypeID = t.SecretTypeID
+		JOIN tbSecretField sf ON sf.SecretTypeID = t.SecretTypeID AND sf.Active = 1
 		LEFT JOIN (
 			SELECT SecretTypeID, FieldSlugName
 			FROM tbSecretField
+			WHERE Active = 1
 			GROUP BY SecretTypeID, FieldSlugName
 			HAVING COUNT(*) > 1
 		) slug_dups ON slug_dups.SecretTypeID = sf.SecretTypeID AND slug_dups.FieldSlugName = sf.FieldSlugName
 		LEFT JOIN (
 			SELECT SecretTypeID, SecretFieldName
 			FROM tbSecretField
+			WHERE Active = 1
 			GROUP BY SecretTypeID, SecretFieldName
 			HAVING COUNT(*) > 1
 		) name_dups ON name_dups.SecretTypeID = sf.SecretTypeID AND name_dups.SecretFieldName = sf.SecretFieldName
-		WHERE slug_dups.FieldSlugName IS NOT NULL OR name_dups.SecretFieldName IS NOT NULL
+		WHERE t.Active = 1
+			AND (slug_dups.FieldSlugName IS NOT NULL OR name_dups.SecretFieldName IS NOT NULL)
 	) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
-	union all
+UNION ALL
+
 SELECT '--> Folders' AS [Item], '' AS [Value], '' AS [Comment]
 UNION ALL
 
-SELECT '----> Secrets in Inactive Personal Folders' AS [Item], CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
-FROM tbSecret s
-JOIN tbFolder f ON s.FolderId = f.FolderID
-JOIN tbUser u ON f.UserId = u.UserId
-WHERE  f.FolderPath LIKE '%'+ (SELECT PersonalFolderName FROM tbConfiguration)+ '\%' 
-	AND s.Active = 1 
-	AND u.Enabled = 0
+SELECT '----> Secrets in Inactive Personal Folders' AS [Item], CAST(COUNT(DISTINCT ps.SecretID) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
+FROM (
+	SELECT TOP 2147483647 s.SecretID, sf.FolderID, sf.FolderPath
+	FROM tbSecret s
+	JOIN tbFolder sf ON sf.FolderID = s.FolderId
+	CROSS JOIN (SELECT PersonalFolderName FROM tbConfiguration) cfg
+	WHERE s.Active = 1
+		AND sf.FolderPath LIKE '\' + cfg.PersonalFolderName + '\%'
+) ps
+CROSS JOIN (
+	SELECT TOP 2147483647 f.FolderID, f.FolderPath
+	FROM tbFolder f
+	JOIN tbUser u ON u.UserId = f.UserId
+	WHERE f.IsSystemFolder = 1
+		AND f.UserId IS NOT NULL
+		AND u.Enabled = 0
+) pf
+WHERE ps.FolderID = pf.FolderID OR LEFT(ps.FolderPath, LEN(pf.FolderPath) + 1) = pf.FolderPath + '\'
 UNION ALL
 
 SELECT '----> Folders With Leading or Trailing Spaces' AS [Item], CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
@@ -780,24 +809,30 @@ WHERE f.FolderName LIKE ' %' OR f.FolderName LIKE '% '
 UNION ALL
 
 SELECT '----> Folders Without Owners' AS [Item], CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
-FROM tbfolder f
-WHERE f.FolderId NOT IN (
-	SELECT gsp.FolderId
-	FROM vGroupFolderPermissions gsp
-	WHERE gsp.OwnerPermission = 1
-) AND f.FolderName <> (SELECT PersonalFolderName FROM tbConfiguration)
+FROM tbFolder f
+WHERE f.IsSystemFolder = 0
+	AND NOT EXISTS (
+		SELECT 1
+		FROM vGroupFolderPermissions gfp
+		JOIN tbUserGroup ug ON ug.GroupID = gfp.GroupId
+		JOIN tbUser u ON u.UserId = ug.UserID
+		WHERE gfp.FolderId = f.FolderID
+			AND gfp.OwnerPermission = 1
+			AND u.Enabled = 1
+	)
 UNION ALL
 SELECT '----> Incorrect folderpaths' AS [Item], CAST(COUNT(*) AS NVARCHAR(50)) AS [Value], '' AS [Comment]
-FROM tbfolder f 
-JOIN tbfolder p ON p.folderid = f.ParentFolderId
-WHERE f.folderpath NOT LIKE p.folderpath + '%'
+FROM tbfolder f
+LEFT JOIN tbfolder p ON p.folderid = f.ParentFolderId
+WHERE (p.FolderID IS NOT NULL OR f.ParentFolderId IS NULL)
+	AND f.FolderPath <> ISNULL(p.FolderPath, '') + '\' + f.FolderName
 UNION ALL
 SELECT 'Reporting' AS [Item], '' AS [Value], '' AS [Comment]
 UNION ALL
 
 SELECT '--> Custom SQL Reports', CAST(COUNT(*) AS NVARCHAR(50)), ''
 FROM tbCustomReport
-WHERE IsStandardReport <> 1
+WHERE IsStandardReport <> 1 AND Active = 1
 UNION ALL
 
 SELECT '--> SQL Report Schedules', CAST(COUNT(*) AS NVARCHAR(50)), ''
@@ -807,8 +842,14 @@ JOIN tbCustomReport rep ON rep.CustomReportId = sr.ReportId
 WHERE sch.Active = 1 AND rep.Active = 1
 UNION ALL
 
-SELECT '--> SQL Reports or Categories with Custom Permissions', CAST(COUNT(*) AS NVARCHAR(50)), ''
-FROM tbReportACL
+SELECT '--> SQL Reports with Custom Permissions', CAST(COUNT(DISTINCT ra.ReportId) AS NVARCHAR(50)), ''
+FROM tbReportACL ra
+JOIN tbCustomReport cr ON cr.CustomReportId = ra.ReportId
+WHERE cr.Active = 1
+UNION ALL
+
+SELECT '--> SQL Report Categories with Custom Permissions', CAST(COUNT(DISTINCT rca.ReportCategoryId) AS NVARCHAR(50)), ''
+FROM tbReportCategoryACL rca
 UNION ALL
 
 SELECT 'SDK' AS [Item], '' AS [Value], '' AS [Comment]
