@@ -34,7 +34,8 @@ Start with the inventory report. It summarizes the instance and counts the items
 | Custom Character Sets | [New_Character_Sets.sql](SecretTemplates/New_Character_Sets.sql) |
 | No inventory row: templates and their launchers | [Templates_with_Launchers_Mapped.sql](SecretTemplates/Templates_with_Launchers_Mapped.sql) |
 | No inventory row: active templates and their password changers | [Templates_with_PW_Changers_Mapped.sql](SecretTemplates/Templates_with_PW_Changers_Mapped.sql) |
-| No inventory row: active templates with list fields, which have to be remapped by hand | [Templates_with_Lists.sql](SecretTemplates/Templates_with_Lists.sql) |
+| No inventory row: list fields on active templates, with how many active secrets use a categorized list in each field. Lists have to be remapped by hand | [Templates_with_Lists.sql](SecretTemplates/Templates_with_Lists.sql) |
+| No inventory row: dropdown fields on active templates, one row per option | [Templates_with_Dropdowns.sql](SecretTemplates/Templates_with_Dropdowns.sql) |
 | No inventory row: field slugs with a special character other than a dash | [Templates_with_Special_Characters_in_Field_Slug_Name.sql](SecretTemplates/Templates_with_Special_Characters_in_Field_Slug_Name.sql) |
 
 ## SecretPolicies
@@ -65,6 +66,7 @@ Start with the inventory report. It summarizes the instance and counts the items
 
 | Inventory row | Report |
 |---|---|
+| Event Pipeline Policies | [EventPipelinePolicyDetail.sql](CoreSetup/EventPipelinePolicyDetail.sql) (one row per active policy with at least one active pipeline, with its run count and last run) |
 | Dependencies Running Scripts | [Secrets_with_Script_Dependencies.sql](CoreSetup/Secrets_with_Script_Dependencies.sql) |
 | Categorized Lists | [Categorized_Lists_with_Options_Mapped.sql](CoreSetup/Categorized_Lists_with_Options_Mapped.sql) (one row per option of every active list, with how many active secrets use the list) |
 | No inventory row: secrets that use categorized lists | [Secrets_with_Categorized_Lists_Mapped.sql](CoreSetup/Secrets_with_Categorized_Lists_Mapped.sql) |

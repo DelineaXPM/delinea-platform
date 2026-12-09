@@ -1,4 +1,4 @@
-SELECT 'Report Version' AS [Item], '2.0.20261208' AS [Value], '' AS [Comment]
+SELECT 'Report Version' AS [Item], '2.0.20261209' AS [Value], '' AS [Comment]
 UNION ALL
 
 SELECT 'Report Date' AS [Item], 
@@ -556,7 +556,7 @@ UNION ALL
 SELECT 'Core Setup' AS [Item], '' AS [Value], '' AS [Comment]
 UNION ALL
 
-SELECT '--> Event Pipeline Policies', CAST(COUNT(epp.EventPipelinePolicyId) AS NVARCHAR(50)), ''
+SELECT '--> Event Pipeline Policies', CAST(COUNT(DISTINCT epp.EventPipelinePolicyId) AS NVARCHAR(50)), ''
 FROM tbEventPipelinePolicy epp
 JOIN tbEventPipelinePolicyMap eppm ON eppm.EventPipelinePolicyId = epp.EventPipelinePolicyId
 JOIN tbEventPipeline ep ON eppm.EventPipelineId = ep.EventPipelineId
