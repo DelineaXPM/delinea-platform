@@ -53,7 +53,7 @@ Start with the inventory report. It summarizes the instance and counts the items
 | Secrets in Personal Subfolders | [Secrets_in_Personal_Subfolder.sql](SecretInformation/Secrets_in_Personal_Subfolder.sql) |
 | Secrets With Files | [Secrets_With_Files.sql](SecretInformation/Secrets_With_Files.sql) |
 | Checkout Enabled, Comment Required, Requiring Approval | [Checkout, Req Comment, Req Approval Enabled.sql](SecretInformation/Checkout,%20Req%20Comment,%20Req%20Approval%20Enabled.sql) |
-| Secrets Requiring Approval, with the approvers | [Secrets_with_Approvers_Mapped.sql](SecretInformation/Secrets_with_Approvers_Mapped.sql) |
+| Secrets Requiring Approval, with the approvers | [Secrets_with_Approvers_Mapped.sql](SecretInformation/Secrets_with_Approvers_Mapped.sql), or [Secrets_with_Approvers_Mapped - LEGACY.sql](SecretInformation/Secrets_with_Approvers_Mapped%20-%20LEGACY.sql) on SQL Server 2016 or earlier, with one row per approver |
 | No inventory row: secrets with auto-change or heartbeat enabled | [Secrets_with_AutoChange_and_HB_Enabled.sql](SecretInformation/Secrets_with_AutoChange_and_HB_Enabled.sql) |
 | No inventory row: secrets with privileged accounts assigned | [Secrets_with_Privileged_and_Associated_Accounts.sql](SecretInformation/Secrets_with_Privileged_and_Associated_Accounts.sql) |
 | No inventory row: secrets and folders with metadata | [Secrets_or_Folders_with_MetaData.sql](SecretInformation/Secrets_or_Folders_with_MetaData.sql) |
@@ -91,7 +91,7 @@ Each row in the inventory's **Cleanup Items** section has a detail report. Fix w
 | **Secrets** | |
 | Duplicate Secret Count | [Secrets_with_Duplicate_Names.sql](CleanupItems/Secrets/Secrets_with_Duplicate_Names.sql), or [Secrets_with_Duplicate_Names - Detailed.sql](CleanupItems/Secrets/Secrets_with_Duplicate_Names%20-%20Detailed.sql) to include each secret's owners |
 | Secrets Without Folders | [Secrets_Without_Folders.sql](CleanupItems/Secrets/Secrets_Without_Folders.sql), or [Secrets_Without_Folders - Detailed.sql](CleanupItems/Secrets/Secrets_Without_Folders%20-%20Detailed.sql) to include each secret's owners |
-| Secrets Without Owners | [Secrets_without_Owners.sql](CleanupItems/Secrets/Secrets_without_Owners.sql), or [Secrets_without_Owners - Detailed.sql](CleanupItems/Secrets/Secrets_without_Owners%20-%20Detailed.sql) to include who has access and who last viewed each secret |
+| Secrets Without Owners | [Secrets_without_Owners.sql](CleanupItems/Secrets/Secrets_without_Owners.sql), or [Secrets_without_Owners - Detailed.sql](CleanupItems/Secrets/Secrets_without_Owners%20-%20Detailed.sql) to include who has access and who last viewed each secret (the first two of each, then a count of the rest) |
 | Secrets With Leading or Trailing Spaces | [Secrets_with_leading_trailing_spaces.sql](CleanupItems/Secrets/Secrets_with_leading_trailing_spaces.sql) |
 | Shared Secrets in Personal Folders | [Personal_Folders_Shared_Secrets.sql](CleanupItems/Secrets/Personal_Folders_Shared_Secrets.sql) (one row per user with access, so expect more rows than the inventory count) |
 | **Templates** | |
