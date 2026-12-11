@@ -53,7 +53,7 @@ Start with the inventory report. It summarizes the instance and counts the items
 | Secrets in Personal Subfolders | [Secrets_in_Personal_Subfolder.sql](SecretInformation/Secrets_in_Personal_Subfolder.sql) |
 | Secrets With Files | [Secrets_With_Files.sql](SecretInformation/Secrets_With_Files.sql) |
 | Checkout Enabled, Comment Required, Requiring Approval | [Checkout, Req Comment, Req Approval Enabled.sql](SecretInformation/Checkout,%20Req%20Comment,%20Req%20Approval%20Enabled.sql) |
-| Secrets Requiring Approval, with the approvers | [Secrets_with_Approvers_Mapped.sql](SecretInformation/Secrets_with_Approvers_Mapped.sql) |
+| Secrets Requiring Approval, with the approvers | [Secrets_with_Approvers_Mapped.sql](SecretInformation/Secrets_with_Approvers_Mapped.sql), or [Secrets_with_Approvers_Mapped - LEGACY.sql](SecretInformation/Secrets_with_Approvers_Mapped%20-%20LEGACY.sql) on SQL Server 2016 or earlier, with one row per approver |
 | No inventory row: secrets with auto-change or heartbeat enabled | [Secrets_with_AutoChange_and_HB_Enabled.sql](SecretInformation/Secrets_with_AutoChange_and_HB_Enabled.sql) |
 | No inventory row: secrets with privileged accounts assigned | [Secrets_with_Privileged_and_Associated_Accounts.sql](SecretInformation/Secrets_with_Privileged_and_Associated_Accounts.sql) |
 | No inventory row: secrets and folders with metadata | [Secrets_or_Folders_with_MetaData.sql](SecretInformation/Secrets_or_Folders_with_MetaData.sql) |
