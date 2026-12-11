@@ -91,7 +91,7 @@ Each row in the inventory's **Cleanup Items** section has a detail report. Fix w
 | **Secrets** | |
 | Duplicate Secret Count | [Secrets_with_Duplicate_Names.sql](CleanupItems/Secrets/Secrets_with_Duplicate_Names.sql), or [Secrets_with_Duplicate_Names - Detailed.sql](CleanupItems/Secrets/Secrets_with_Duplicate_Names%20-%20Detailed.sql) to include each secret's owners |
 | Secrets Without Folders | [Secrets_Without_Folders.sql](CleanupItems/Secrets/Secrets_Without_Folders.sql), or [Secrets_Without_Folders - Detailed.sql](CleanupItems/Secrets/Secrets_Without_Folders%20-%20Detailed.sql) to include each secret's owners |
-| Secrets Without Owners | [Secrets_without_Owners.sql](CleanupItems/Secrets/Secrets_without_Owners.sql), or [Secrets_without_Owners - Detailed.sql](CleanupItems/Secrets/Secrets_without_Owners%20-%20Detailed.sql) to include who has access and who last viewed each secret |
+| Secrets Without Owners | [Secrets_without_Owners.sql](CleanupItems/Secrets/Secrets_without_Owners.sql), or [Secrets_without_Owners - Detailed.sql](CleanupItems/Secrets/Secrets_without_Owners%20-%20Detailed.sql) to include who has access and who last viewed each secret (the first two of each, then a count of the rest) |
 | Secrets With Leading or Trailing Spaces | [Secrets_with_leading_trailing_spaces.sql](CleanupItems/Secrets/Secrets_with_leading_trailing_spaces.sql) |
 | Shared Secrets in Personal Folders | [Personal_Folders_Shared_Secrets.sql](CleanupItems/Secrets/Personal_Folders_Shared_Secrets.sql) (one row per user with access, so expect more rows than the inventory count) |
 | **Templates** | |
