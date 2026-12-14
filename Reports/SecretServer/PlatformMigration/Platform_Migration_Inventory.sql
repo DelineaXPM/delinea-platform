@@ -324,7 +324,7 @@ FROM (
 	SELECT DISTINCT userid 
 	FROM (
 		SELECT U.UserId
-			,u.username AS [ManangedUser]
+			,u.username AS [ManagedUser]
 			,g.GroupName AS [Managed By]
 		FROM [tbEntityOwnerPermission] EOP
 		JOIN tbuser u ON u.userid = eop.OwnedEntityId
